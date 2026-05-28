@@ -1,0 +1,1493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Think18 · World Cup 2026 Sweepstake</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<style>
+  :root {
+    --green: #2563eb;
+    --green-light: #eff6ff;
+    --green-mid: #60a5fa;
+    --gold: #f59e0b;
+    --gold-light: #fffbeb;
+    --gold-mid: #fbbf24;
+    --red: #ef4444;
+    --ink: #0f172a;
+    --ink-mid: #334155;
+    --ink-light: #64748b;
+    --surface: #f1f5f9;
+    --white: #ffffff;
+    --border: #cbd5e1;
+    --border-light: #e2e8f0;
+    --prize-semi: #8b5cf6;
+    --prize-semi-light: #f5f3ff;
+    --prize-final: #f59e0b;
+    --prize-final-light: #fffbeb;
+    --header-bg: #0f172a;
+    --accent: #2563eb;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--surface);
+    color: var(--ink);
+    min-height: 100vh;
+    font-size: 15px;
+  }
+
+  /* ── LOGIN ── */
+  #login-screen {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 100%);
+  }
+  .login-card {
+    background: var(--white);
+    border-radius: 20px;
+    padding: 48px 40px;
+    width: 400px;
+    text-align: center;
+    border: 1px solid var(--border-light);
+  }
+  .login-card .trophy { font-size: 48px; margin-bottom: 12px; }
+  .login-card h1 {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 30px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--ink);
+    margin-bottom: 4px;
+    line-height: 1.1;
+  }
+  .login-card .charity-tag {
+    font-size: 13px;
+    color: var(--green);
+    font-weight: 600;
+    margin-bottom: 32px;
+    letter-spacing: 0.03em;
+  }
+  .view-btns { display: flex; flex-direction: column; gap: 10px; }
+  .view-btn {
+    padding: 14px;
+    border-radius: 50px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    border: 2px solid transparent;
+    font-family: 'Inter', sans-serif;
+    transition: all 0.15s;
+    letter-spacing: 0.02em;
+  }
+  .view-btn.participant {
+    background: var(--green);
+    color: white;
+    border-color: var(--green);
+  }
+  .view-btn.participant:hover { background: #1d4ed8; }
+  .view-btn.admin {
+    background: transparent;
+    color: var(--ink);
+    border-color: var(--border);
+  }
+  .view-btn.admin:hover { border-color: var(--ink); }
+  .admin-pass { margin-top: 10px; }
+  .admin-pass input {
+    width: 100%;
+    padding: 12px 14px;
+    border: 2px solid var(--border);
+    border-radius: 50px;
+    font-family: 'Inter', sans-serif;
+    font-size: 15px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .admin-pass input:focus { border-color: var(--green); }
+  .admin-pass button {
+    width: 100%;
+    margin-top: 8px;
+    padding: 12px;
+    background: var(--ink);
+    color: white;
+    border: none;
+    border-radius: 50px;
+    font-family: 'Inter', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .admin-pass button:hover { background: #1e293b; }
+  .err { color: var(--red); font-size: 13px; margin-top: 6px; }
+
+  /* ── APP SHELL ── */
+  #app { display: none; }
+
+  header {
+    background: var(--header-bg);
+    color: white;
+    padding: 0 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 64px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    border-bottom: 2px solid var(--green);
+  }
+  .header-left { display: flex; align-items: center; gap: 14px; }
+  .header-logo {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: white;
+  }
+  .header-logo span { color: var(--green-mid); }
+  .role-badge {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 20px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+  .role-badge.admin { background: var(--gold); color: #78350f; }
+  .role-badge.participant { background: var(--green); color: white; }
+  .header-right { display: flex; align-items: center; gap: 12px; }
+  .btn-logout {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.2);
+    color: white;
+    padding: 6px 16px;
+    border-radius: 50px;
+    cursor: pointer;
+    font-size: 13px;
+    font-family: 'Inter', sans-serif;
+    font-weight: 500;
+  }
+  .btn-logout:hover { background: rgba(255,255,255,0.15); }
+
+  /* ── NAV TABS ── */
+  .nav-tabs {
+    background: var(--ink);
+    display: flex;
+    gap: 4px;
+    padding: 8px 24px;
+    overflow-x: auto;
+  }
+  .nav-tab {
+    padding: 8px 20px;
+    font-size: 13px;
+    font-weight: 600;
+    color: rgba(255,255,255,0.5);
+    cursor: pointer;
+    border-radius: 50px;
+    white-space: nowrap;
+    background: none;
+    border: 1.5px solid transparent;
+    font-family: 'Inter', sans-serif;
+    letter-spacing: 0.03em;
+    transition: all 0.15s;
+  }
+  .nav-tab:hover { color: white; background: rgba(255,255,255,0.08); }
+  .nav-tab.active {
+    color: var(--ink);
+    background: white;
+    border-color: white;
+  }
+
+  /* ── MAIN CONTENT ── */
+  main { max-width: 1100px; margin: 0 auto; padding: 28px 24px; }
+
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* ── CARDS & LAYOUT ── */
+  .card {
+    background: var(--white);
+    border: 1px solid var(--border-light);
+    border-radius: 16px;
+    padding: 22px 24px;
+    margin-bottom: 16px;
+  }
+  .card-title {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--ink-light);
+    margin-bottom: 14px;
+  }
+
+  /* ── STAT GRID ── */
+  .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 16px; }
+  .stat-cell {
+    background: linear-gradient(135deg, #1e3a5f 0%, #0f172a 100%);
+    border-radius: 14px;
+    padding: 18px 20px;
+  }
+  .stat-cell .sl { font-size: 12px; color: rgba(255,255,255,0.55); margin-bottom: 6px; font-weight: 500; letter-spacing: 0.04em; }
+  .stat-cell .sv { font-size: 26px; font-weight: 600; color: white; }
+  .stat-cell .sv.green { color: #60a5fa; }
+  .stat-cell .sv.gold { color: var(--gold-mid); }
+
+  /* ── SPLIT BAR ── */
+  .split-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+  .split-cell { border-radius: 14px; padding: 18px 20px; }
+  .split-cell.charity { background: var(--green-light); border: 1.5px solid #bfdbfe; }
+  .split-cell.prize { background: var(--gold-light); border: 1.5px solid #fde68a; }
+  .split-cell .sp { font-size: 26px; font-weight: 700; }
+  .split-cell.charity .sp { color: var(--green); }
+  .split-cell.prize .sp { color: var(--gold); }
+  .split-cell .sl2 { font-size: 13px; margin-top: 2px; font-weight: 500; }
+  .split-cell.charity .sl2 { color: var(--green); }
+  .split-cell.prize .sl2 { color: #b45309; }
+  .split-cell .sa { font-size: 22px; font-weight: 700; margin-top: 10px; }
+  .split-cell.charity .sa { color: var(--green); }
+  .split-cell.prize .sa { color: var(--gold); }
+
+  /* ── PRIZE STAGES ── */
+  .stages-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .stage-card {
+    border-radius: 14px;
+    padding: 20px 22px;
+    padding-right: 85px;
+    position: relative;
+    overflow: hidden;
+  }
+  .stage-card.semi { background: var(--prize-semi-light); border: 1.5px solid #c4b5fd; }
+  .stage-card.final { background: var(--gold-light); border: 1.5px solid #fde68a; }
+  .stage-card .stage-label {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 6px;
+  }
+  .stage-card.semi .stage-label { color: var(--prize-semi); }
+  .stage-card.final .stage-label { color: #b45309; }
+  .stage-card .stage-title { font-size: 15px; font-weight: 600; margin-bottom: 6px; color: var(--ink); }
+  .stage-card .stage-pct { font-size: 13px; margin-bottom: 12px; font-weight: 500; }
+  .stage-card.semi .stage-pct { color: var(--prize-semi); }
+  .stage-card.final .stage-pct { color: #b45309; }
+  .stage-card .stage-amt {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 42px;
+    font-weight: 700;
+    letter-spacing: 1px;
+  }
+  .stage-card.semi .stage-amt { color: var(--prize-semi); }
+  .stage-card.final .stage-amt { color: var(--gold); }
+  .stage-card .stage-sub { font-size: 12px; color: var(--ink-light); margin-top: 6px; }
+  .stage-deco {
+    position: absolute;
+    right: -10px; top: -10px;
+    font-size: 80px;
+    opacity: 0.25;
+    pointer-events: none;
+  }
+
+  /* ── PARTICIPANTS TABLE ── */
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  thead th {
+    text-align: left;
+    padding: 10px 14px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--ink-light);
+    border-bottom: 2px solid var(--border);
+    white-space: nowrap;
+    background: #f8fafc;
+  }
+  tbody tr { border-bottom: 1px solid var(--border-light); }
+  tbody tr:last-child { border-bottom: none; }
+  tbody td { padding: 12px 14px; vertical-align: middle; }
+  tbody tr:hover { background: #f8fafc; }
+  .del-btn {
+    background: none;
+    border: 1.5px solid var(--border);
+    border-radius: 50px;
+    padding: 4px 12px;
+    font-size: 12px;
+    cursor: pointer;
+    color: var(--ink-light);
+    font-family: 'Inter', sans-serif;
+    font-weight: 500;
+  }
+  .del-btn:hover { border-color: var(--red); color: var(--red); }
+  .edit-btn {
+    background: none;
+    border: 1.5px solid var(--border);
+    border-radius: 50px;
+    padding: 4px 12px;
+    font-size: 12px;
+    cursor: pointer;
+    color: var(--ink-light);
+    font-family: 'Inter', sans-serif;
+    font-weight: 500;
+    margin-right: 4px;
+  }
+  .edit-btn:hover { border-color: var(--green); color: var(--green); }
+  .save-btn {
+    background: var(--green);
+    border: none;
+    border-radius: 50px;
+    padding: 4px 12px;
+    font-size: 12px;
+    cursor: pointer;
+    color: white;
+    font-family: 'Inter', sans-serif;
+    font-weight: 600;
+    margin-right: 4px;
+  }
+  .save-btn:hover { background: #1d4ed8; }
+  .cancel-btn {
+    background: none;
+    border: 1.5px solid var(--border);
+    border-radius: 50px;
+    padding: 4px 12px;
+    font-size: 12px;
+    cursor: pointer;
+    color: var(--ink-light);
+    font-family: 'Inter', sans-serif;
+    font-weight: 500;
+  }
+  .cancel-btn:hover { border-color: var(--ink); color: var(--ink); }
+  .inline-input {
+    padding: 5px 10px;
+    border: 2px solid var(--green);
+    border-radius: 50px;
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    outline: none;
+    width: 100%;
+  }
+
+  /* ── ADD PARTICIPANT ── */
+  .add-row {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+  }
+  .add-row input {
+    padding: 10px 16px;
+    border: 2px solid var(--border);
+    border-radius: 50px;
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .add-row input:focus { border-color: var(--green); }
+  .add-row input.name { flex: 1; min-width: 140px; }
+  .add-row input.amt { width: 100px; }
+  .btn-green {
+    background: var(--green);
+    color: white;
+    border: none;
+    border-radius: 50px;
+    padding: 10px 22px;
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.15s;
+  }
+  .btn-green:hover { background: #1d4ed8; }
+  .btn-green:disabled { opacity: 0.4; cursor: default; }
+  .btn-ink {
+    background: var(--ink);
+    color: white;
+    border: none;
+    border-radius: 50px;
+    padding: 10px 22px;
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.15s;
+  }
+  .btn-ink:hover { background: #1e293b; }
+  .btn-ink:disabled { opacity: 0.4; cursor: default; }
+  .btn-outline {
+    background: transparent;
+    color: var(--ink);
+    border: 2px solid var(--border);
+    border-radius: 50px;
+    padding: 9px 18px;
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: border-color 0.15s;
+  }
+  .btn-outline:hover { border-color: var(--green); color: var(--green); }
+
+  /* ── TEAM CHIPS ── */
+  .team-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: var(--surface);
+    border: 1px solid var(--border-light);
+    border-radius: 50px;
+    padding: 2px 10px;
+    font-size: 12px;
+    margin: 2px;
+  }
+  .fav-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--gold);
+    display: inline-block;
+    flex-shrink: 0;
+  }
+
+  /* ── DRAW RESULTS ── */
+  .draw-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
+  .draw-card {
+    background: var(--white);
+    border: 1.5px solid var(--border-light);
+    border-radius: 14px;
+    padding: 14px 16px;
+    transition: border-color 0.15s;
+  }
+  .draw-card:hover { border-color: var(--green); }
+  .draw-card .dc-name { font-weight: 600; font-size: 15px; margin-bottom: 2px; display: flex; align-items: center; justify-content: space-between; }
+  .draw-card .dc-donation { font-size: 12px; color: var(--ink-light); margin-bottom: 10px; }
+  .draw-card .dc-team { display: flex; align-items: center; gap: 7px; padding: 4px 0; border-bottom: 1px solid var(--border-light); }
+  .draw-card .dc-team:last-child { border-bottom: none; }
+  .draw-card .dc-flag { font-size: 18px; }
+  .draw-card .dc-tname { font-size: 13px; flex: 1; }
+  .gbadge {
+    font-size: 10px;
+    font-weight: 600;
+    padding: 1px 6px;
+    border-radius: 50px;
+    background: #dbeafe;
+    color: #1d4ed8;
+  }
+  .favbadge {
+    font-size: 10px;
+    padding: 1px 6px;
+    border-radius: 50px;
+    background: var(--gold-light);
+    color: #b45309;
+    font-weight: 600;
+  }
+
+  /* ── CHARITY INFO ── */
+  .charity-banner {
+    background: linear-gradient(135deg, #1e3a5f 0%, #0f172a 100%);
+    border-radius: 16px;
+    padding: 22px 26px;
+    color: white;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    border: 1px solid rgba(96,165,250,0.3);
+  }
+  .charity-banner .cb-icon { font-size: 36px; }
+  .charity-banner .cb-title { font-family: 'Barlow Condensed', sans-serif; font-size: 24px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; }
+  .charity-banner .cb-sub { font-size: 13px; opacity: 0.8; margin-top: 4px; font-weight: 400; }
+
+  /* ── SHARE TEXT ── */
+  .share-pre {
+    background: #0f172a;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    line-height: 1.7;
+    white-space: pre-wrap;
+    max-height: 200px;
+    overflow-y: auto;
+    margin-top: 12px;
+    color: #94a3b8;
+  }
+
+  /* ── EMPTY / NOTICE ── */
+  .empty { text-align: center; padding: 40px 20px; color: var(--ink-light); font-size: 14px; }
+  .notice {
+    font-size: 13px;
+    color: #1e3a5f;
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    border-radius: 10px;
+    padding: 12px 16px;
+    margin-top: 12px;
+    font-weight: 400;
+  }
+  .notice b { color: var(--green); }
+
+  /* ── SECTION HEADER ── */
+  .section-hdr { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+  .section-hdr h2 { font-size: 18px; font-weight: 600; letter-spacing: -0.01em; }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 600px) {
+    .stages-grid { grid-template-columns: 1fr; }
+    .split-row { grid-template-columns: 1fr; }
+    .stat-grid { grid-template-columns: 1fr 1fr; }
+    main { padding: 16px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login-screen">
+  <div class="login-card">
+    <div class="trophy">🏆</div>
+    <h1>2026 FIFA WORLD CUP<br>CHARITY SWEEPSTAKE<br>FOR THINK18</h1>
+    <div class="charity-tag">11th June – 19th July 2026</div>
+    <div class="view-btns">
+      <button class="view-btn participant" onclick="loginAs('participant')">View as Participant</button>
+      <button class="view-btn admin" onclick="toggleAdminPass()">Admin Login →</button>
+      <div class="admin-pass" id="admin-pass" style="display:none;">
+        <input type="password" id="pass-input" placeholder="Enter admin password" onkeydown="if(event.key==='Enter')checkPass()" />
+        <button onclick="checkPass()">Enter Admin View</button>
+        <div class="err" id="pass-err"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <header id="main-header">
+    <div class="header-left" id="header-left">
+      <div class="header-logo" id="header-logo">2026 FIFA World Cup Sweepstake &bull; Think<span>18</span> &bull; 11th June &ndash; 19th July</div>
+      <span class="role-badge" id="role-badge">...</span>
+    </div>
+    <div class="header-right">
+      <button class="btn-logout" onclick="logout()">← Back</button>
+    </div>
+  </header>
+
+  <div class="nav-tabs" id="nav-tabs"></div>
+
+  <main>
+    <!-- OVERVIEW page -->
+    <div class="page" id="page-overview">
+      <div class="charity-banner">
+        <div class="cb-icon">💚</div>
+        <div>
+          <div class="cb-title">2026 FIFA World Cup Charity Sweepstake for THINK18 &bull; 11th June &ndash; 19th July</div>
+          <div class="cb-sub">Recommended donation of £5 per person &bull; 80% goes to Think18 &bull; 20% goes to the prize pot</div>
+        </div>
+      </div>
+
+      <div class="stat-grid" id="stat-grid"></div>
+
+      <div class="card">
+        <div class="card-title">How it works</div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;">
+          <div style="display:flex;gap:12px;align-items:flex-start;">
+            <div style="font-size:24px;flex-shrink:0;">1️⃣</div>
+            <div>
+              <div style="font-weight:500;font-size:14px;margin-bottom:3px;">Donate &amp; enter</div>
+              <div style="font-size:13px;color:var(--ink-mid);">Make a donation of your choice via bank transfer (not JustGiving) to enter, and send a text to <strong>+44 7594 548240</strong> to be added to the WhatsApp chat.</div>
+              <div style="font-size:13px;color:var(--ink-mid);margin-top:10px;">Donations of £5 per person are recommended — the more raised, the bigger the prize pot.</div>
+              <div style="font-size:13px;font-weight:600;color:var(--green);margin-top:8px;">Entry cut-off: 9th June</div>
+              <div style="margin-top:10px;background:var(--green-light);border:1px solid #b8dfc9;border-radius:8px;padding:10px 14px;font-size:13px;color:var(--ink-mid);line-height:1.8;">
+                Please send your entry donation to:<br>
+                <strong style="color:var(--ink);">Name:</strong> Thomas Hallam<br>
+                <strong style="color:var(--ink);">Account no.:</strong> 39176469<br>
+                <strong style="color:var(--ink);">Sort code:</strong> 04-00-04
+              </div>
+            </div>
+          </div>
+          <div style="display:flex;gap:12px;align-items:flex-start;">
+            <div style="font-size:24px;flex-shrink:0;">2️⃣</div>
+            <div>
+              <div style="font-weight:500;font-size:14px;margin-bottom:3px;">The draw</div>
+              <div style="font-size:13px;color:var(--ink-mid);">All 48 World Cup nations are randomly assigned to participants.</div>
+              <ul style="font-size:13px;color:var(--ink-mid);margin-top:7px;padding-left:16px;line-height:2;">
+                <li><strong>Fewer than 48 players?</strong> Some people will receive multiple teams.</li>
+                <li><strong>More than 48 players?</strong> Some teams will be shared — if that team wins, the prize is split equally among all holders.</li>
+              </ul>
+            </div>
+          </div>
+          <div style="display:flex;gap:12px;align-items:flex-start;">
+            <div style="font-size:24px;flex-shrink:0;">3️⃣</div>
+            <div>
+              <div style="font-weight:500;font-size:14px;margin-bottom:3px;">Win prizes</div>
+              <div style="font-size:13px;color:var(--ink-mid);">20% of all donations forms the prize pot, split across two stages:</div>
+              <ul style="font-size:13px;color:var(--ink-mid);margin-top:7px;padding-left:16px;line-height:2;">
+                <li><strong>Semi-finals:</strong> 40% of the prize pot shared among holders of the four semi-finalist teams.</li>
+                <li><strong>Final:</strong> 60% of the prize pot goes to whoever holds the World Cup winners.</li>
+              </ul>
+            </div>
+          </div>
+          <div style="display:flex;gap:12px;align-items:flex-start;">
+            <div style="font-size:24px;flex-shrink:0;">📅</div>
+            <div>
+              <div style="font-weight:500;font-size:14px;margin-bottom:3px;">Key dates</div>
+              <div style="font-size:13px;color:var(--ink-mid);">
+                Group stage: 11–27 June<br>
+                Semi-finals: ~15 July<br>
+                Grand final: 19 July 2026
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="notice" style="margin-bottom:16px;margin-top:0;">
+        Once all donations have been received, 80% will be transferred to the Accenture Think18 JustGiving page. The remaining 20% will be kept safe for the prize draw.
+      </div>
+
+      <div class="card">
+        <div class="card-title">Prize breakdown by stage</div>
+        <div class="notice" style="margin-top:0;margin-bottom:16px;">
+          <b>How the prize pot works:</b> The prize pot is 20% of all donations. 60% goes to whoever holds the winning team. 40% goes to holders of the four semi-finalist teams. These four teams split that 40% equally. If one person holds more than one semi-finalist team, they receive a proportionally larger share.
+        </div>
+        <div class="stages-grid">
+          <div class="stage-card semi">
+            <div class="stage-deco">🥈</div>
+            <div class="stage-label">Semi-finals</div>
+            <div class="stage-title">Holders of any semi-finalist share this prize</div>
+            <div class="stage-pct">40% of the prize pot (split equally across all four semi-finalist teams)</div>
+            <div class="stage-amt" id="semi-amt">£0.00</div>
+            <div class="stage-sub">If any of your teams reach the semi-finals, you share this pot</div>
+          </div>
+          <div class="stage-card final">
+            <div class="stage-deco">🏆</div>
+            <div class="stage-label">Winner</div>
+            <div class="stage-title">Whoever holds the World Cup winners takes this prize</div>
+            <div class="stage-pct">60% of the prize pot</div>
+            <div class="stage-amt" id="final-amt">£0.00</div>
+            <div class="stage-sub">Paid out after the final on 19 July 2026</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DRAW page -->
+    <div class="page" id="page-draw">
+      <div class="section-hdr">
+        <h2>Draw results</h2>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;" id="draw-actions"></div>
+      </div>
+      <div id="draw-content"></div>
+    </div>
+
+    <!-- PARTICIPANTS page (admin only) -->
+    <div class="page" id="page-participants">
+      <div class="section-hdr">
+        <h2>Participants</h2>
+        <span style="font-size:13px;color:var(--ink-light);" id="p-count"></span>
+      </div>
+      <div class="card" id="add-section">
+        <div class="card-title">Add participant</div>
+        <div class="add-row">
+          <input type="text" class="name" id="new-name" placeholder="Full name..." onkeydown="if(event.key==='Enter')addParticipant()" />
+          <input type="tel" id="new-phone" placeholder="Phone number" style="width:140px;" />
+          <input type="number" class="amt" id="new-donation" placeholder="£ donation" min="1" step="1" value="5" />
+          <button class="btn-green" onclick="addParticipant()">+ Add</button>
+          <button class="btn-outline" onclick="addSamples()">Sample data</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="table-wrap">
+          <table id="participants-table">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Phone</th>
+                <th>Donation</th>
+                <th>→ Think18 (80%)</th>
+                <th>→ Prize (20%)</th>
+                <th style="text-align:right;">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="participants-tbody"></tbody>
+          </table>
+        </div>
+        <div id="p-empty" class="empty" style="display:none;">No participants yet. Add someone above.</div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px;" id="draw-controls"></div>
+    </div>
+
+    <!-- PRIZE CALCULATOR page -->
+    <div class="page" id="page-prize">
+      <div class="section-hdr"><h2>Prize calculator</h2></div>
+
+      <div class="card">
+        <div class="card-title">Calculate prize payouts</div>
+        <p style="font-size:14px;color:var(--ink-mid);margin-bottom:14px;">Once the semi-final teams are confirmed, select them below to calculate each participant's payout.</p>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;" id="semi-selects"></div>
+        <div style="margin-bottom:10px;">
+          <label style="font-size:13px;color:var(--ink-light);display:block;margin-bottom:6px;">World Cup winner</label>
+          <select id="winner-select" style="padding:10px 14px;border:1.5px solid var(--border);border-radius:9px;font-family:'DM Sans',sans-serif;font-size:14px;width:100%;outline:none;" onchange="calcPrizes()">
+            <option value="">— Select winner —</option>
+          </select>
+        </div>
+        <button class="btn-green" onclick="calcPrizes()" style="margin-top:4px;">Calculate prizes</button>
+      </div>
+
+      <div id="prize-results"></div>
+    </div>
+
+    <!-- SHARE page -->
+    <div class="page" id="page-share">
+      <div class="section-hdr"><h2>Share & export</h2></div>
+      <div class="card" style="border-left: 4px solid var(--green);">
+        <div class="card-title">Export participant view</div>
+        <p style="font-size:14px;color:var(--ink-mid);margin-bottom:6px;">Download a standalone participant file with the current data baked in. Upload this to Netlify each time you want to push an update — your admin file and its data stay untouched on your device.</p>
+        <ul style="font-size:13px;color:var(--ink-mid);margin:10px 0 16px;padding-left:18px;line-height:2;">
+          <li>All donation amounts and phone numbers are hidden from participants.</li>
+          <li>The draw results, prize pot figures, and How it works content are included.</li>
+          <li>No admin login, no edit controls — read-only for participants.</li>
+        </ul>
+        <button class="btn-green" onclick="exportParticipantFile()">⬇ Download participant file</button>
+        <div id="export-status" style="font-size:13px;color:var(--ink-mid);margin-top:10px;"></div>
+      </div>
+      <div class="card" style="border-left: 4px solid var(--gold);">
+        <div class="card-title">Export to Excel</div>
+        <p style="font-size:14px;color:var(--ink-mid);margin-bottom:6px;">Download a spreadsheet with all participant and draw data. Includes full admin detail — name, phone, donation, team assignments, prize splits, and totals.</p>
+        <button class="btn-outline" onclick="exportExcel()" style="margin-top:8px;">⬇ Download Excel (.xlsx)</button>
+        <div id="excel-status" style="font-size:13px;color:var(--ink-mid);margin-top:10px;"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">WhatsApp / email summary</div>
+        <p style="font-size:14px;color:var(--ink-mid);margin-bottom:14px;">Copy this to paste into WhatsApp, email, or a group chat. Donation amounts are hidden.</p>
+        <button class="btn-ink" onclick="copyShare()">Copy to clipboard</button>
+        <div class="share-pre" id="share-pre"></div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+const ADMIN_PASSWORD = 'ForRosie';
+
+const TEAMS = [
+  {flag:"🇲🇽",name:"Mexico",group:"A",tier:2},{flag:"🇿🇦",name:"South Africa",group:"A",tier:2},{flag:"🇰🇷",name:"South Korea",group:"A",tier:2},{flag:"🇨🇿",name:"Czechia",group:"A",tier:2},
+  {flag:"🇨🇦",name:"Canada",group:"B",tier:2},{flag:"🇨🇭",name:"Switzerland",group:"B",tier:2},{flag:"🇶🇦",name:"Qatar",group:"B",tier:2},{flag:"🇧🇦",name:"Bosnia & Herz.",group:"B",tier:2},
+  {flag:"🇧🇷",name:"Brazil",group:"C",tier:1},{flag:"🇲🇦",name:"Morocco",group:"C",tier:2},{flag:"🏴󠁧󠁢󠁳󠁣󠁴󠁿",name:"Scotland",group:"C",tier:2},{flag:"🇭🇹",name:"Haiti",group:"C",tier:2},
+  {flag:"🇺🇸",name:"USA",group:"D",tier:2},{flag:"🇵🇾",name:"Paraguay",group:"D",tier:2},{flag:"🇦🇺",name:"Australia",group:"D",tier:2},{flag:"🇹🇷",name:"Turkey",group:"D",tier:2},
+  {flag:"🇩🇪",name:"Germany",group:"E",tier:1},{flag:"🇨🇼",name:"Curaçao",group:"E",tier:2},{flag:"🇨🇮",name:"Ivory Coast",group:"E",tier:2},{flag:"🇪🇨",name:"Ecuador",group:"E",tier:2},
+  {flag:"🇳🇱",name:"Netherlands",group:"F",tier:1},{flag:"🇯🇵",name:"Japan",group:"F",tier:2},{flag:"🇹🇳",name:"Tunisia",group:"F",tier:2},{flag:"🇸🇪",name:"Sweden",group:"F",tier:2},
+  {flag:"🇧🇪",name:"Belgium",group:"G",tier:2},{flag:"🇪🇬",name:"Egypt",group:"G",tier:2},{flag:"🇮🇷",name:"Iran",group:"G",tier:2},{flag:"🇳🇿",name:"New Zealand",group:"G",tier:2},
+  {flag:"🇪🇸",name:"Spain",group:"H",tier:1},{flag:"🇨🇻",name:"Cape Verde",group:"H",tier:2},{flag:"🇸🇦",name:"Saudi Arabia",group:"H",tier:2},{flag:"🇺🇾",name:"Uruguay",group:"H",tier:2},
+  {flag:"🇫🇷",name:"France",group:"I",tier:1},{flag:"🇸🇳",name:"Senegal",group:"I",tier:2},{flag:"🇳🇴",name:"Norway",group:"I",tier:2},{flag:"🇮🇶",name:"Iraq",group:"I",tier:2},
+  {flag:"🇦🇷",name:"Argentina",group:"J",tier:1},{flag:"🇩🇿",name:"Algeria",group:"J",tier:2},{flag:"🇦🇹",name:"Austria",group:"J",tier:2},{flag:"🇯🇴",name:"Jordan",group:"J",tier:2},
+  {flag:"🇵🇹",name:"Portugal",group:"K",tier:1},{flag:"🇨🇴",name:"Colombia",group:"K",tier:2},{flag:"🇺🇿",name:"Uzbekistan",group:"K",tier:2},{flag:"🇨🇩",name:"DR Congo",group:"K",tier:2},
+  {flag:"🏴󠁧󠁢󠁥󠁮󠁧󠁿",name:"England",group:"L",tier:1},{flag:"🇭🇷",name:"Croatia",group:"L",tier:2},{flag:"🇬🇭",name:"Ghana",group:"L",tier:2},{flag:"🇵🇦",name:"Panama",group:"L",tier:2},
+];
+
+// STATE (uses localStorage for persistence)
+let state = {
+  role: null,
+  participants: [],
+  drawResults: [],
+  drawDate: null
+};
+
+function saveState() {
+  try { localStorage.setItem('think18_state', JSON.stringify({participants: state.participants, drawResults: state.drawResults, drawDate: state.drawDate})); } catch(e){}
+}
+function loadState() {
+  try {
+    const s = JSON.parse(localStorage.getItem('think18_state') || '{}');
+    if(s.participants) state.participants = s.participants;
+    if(s.drawResults) state.drawResults = s.drawResults;
+    if(s.drawDate) state.drawDate = s.drawDate;
+  } catch(e){}
+}
+
+// ── AUTH ──
+function toggleAdminPass() {
+  const el = document.getElementById('admin-pass');
+  el.style.display = el.style.display === 'none' ? 'block' : 'none';
+  if(el.style.display !== 'none') document.getElementById('pass-input').focus();
+}
+function checkPass() {
+  const p = document.getElementById('pass-input').value;
+  if(p === ADMIN_PASSWORD) { loginAs('admin'); }
+  else { document.getElementById('pass-err').textContent = 'Incorrect password.'; }
+}
+function loginAs(role) {
+  state.role = role;
+  loadState();
+  document.getElementById('login-screen').style.display = 'none';
+  document.getElementById('app').style.display = 'block';
+  document.getElementById('role-badge').textContent = role === 'admin' ? 'Admin' : 'Participant';
+  document.getElementById('role-badge').className = 'role-badge ' + role;
+
+  if(role === 'participant') {
+    // Compact stacked header for participants
+    document.getElementById('header-logo').innerHTML = 'Think<span style="color:var(--green-mid);">18</span> Sweepstake';
+    document.getElementById('header-left').style.flexDirection = 'column';
+    document.getElementById('header-left').style.alignItems = 'flex-start';
+    document.getElementById('header-left').style.gap = '4px';
+    document.getElementById('main-header').style.height = 'auto';
+    document.getElementById('main-header').style.padding = '10px 24px';
+  } else {
+    // Full horizontal header for admin
+    document.getElementById('header-logo').innerHTML = '2026 FIFA World Cup Sweepstake &bull; Think<span style="color:var(--green-mid);">18</span> &bull; 11th June &ndash; 19th July';
+    document.getElementById('header-left').style.flexDirection = 'row';
+    document.getElementById('header-left').style.alignItems = 'center';
+    document.getElementById('header-left').style.gap = '14px';
+    document.getElementById('main-header').style.height = '64px';
+    document.getElementById('main-header').style.padding = '0 24px';
+  }
+
+  buildNav();
+  showPage('overview');
+  updateAll();
+}
+function logout() {
+  state.role = null;
+  document.getElementById('login-screen').style.display = 'flex';
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('pass-input').value = '';
+  document.getElementById('pass-err').textContent = '';
+  document.getElementById('admin-pass').style.display = 'none';
+}
+
+// ── NAV ──
+const ADMIN_PAGES = [
+  {id:'overview', label:'Overview'},
+  {id:'participants', label:'Participants'},
+  {id:'draw', label:'Draw'},
+  {id:'prize', label:'Prize calculator'},
+  {id:'share', label:'Share'},
+];
+const PARTICIPANT_PAGES = [
+  {id:'overview', label:'Overview'},
+  {id:'draw', label:'Draw results'},
+  {id:'prize', label:'Prize calculator'},
+];
+
+function buildNav() {
+  const pages = state.role === 'admin' ? ADMIN_PAGES : PARTICIPANT_PAGES;
+  document.getElementById('nav-tabs').innerHTML = pages.map(p =>
+    `<button class="nav-tab" onclick="showPage('${p.id}')" id="tab-${p.id}">${p.label}</button>`
+  ).join('');
+}
+
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  const pg = document.getElementById('page-'+id);
+  const tb = document.getElementById('tab-'+id);
+  if(pg) pg.classList.add('active');
+  if(tb) tb.classList.add('active');
+  if(id === 'share') buildShare();
+  if(id === 'prize') buildPrizeCalc();
+  if(id === 'draw') buildDraw();
+  if(id === 'participants') buildParticipants();
+}
+
+// ── TOTALS ──
+function totals() {
+  // In the participant export, donations are stripped — use baked totals to avoid NaN
+  if(state._bakedTotals) return state._bakedTotals;
+  const tot = state.participants.reduce((s,p) => s + (p.donation || 0), 0);
+  return { tot, charity: tot * 0.8, prize: tot * 0.2, semi: tot * 0.2 * 0.40, final: tot * 0.2 * 0.60 };
+}
+const f = n => '£' + n.toFixed(2);
+const fr = n => '£' + Math.round(n);
+
+function updateAll() {
+  const t = totals();
+  const n = state.participants.length;
+  document.getElementById('semi-amt').textContent = f(t.semi);
+  document.getElementById('final-amt').textContent = f(t.final);
+
+  const sg = document.getElementById('stat-grid');
+  sg.innerHTML = `
+    <div class="stat-cell">
+      <div class="sl">Number of participants</div>
+      <div class="sv" style="font-size:32px;">${n}</div>
+    </div>
+    <div class="stat-cell">
+      <div class="sl">Total raised for Think18</div>
+      <div class="sv green" style="font-size:32px;">${f(t.charity)}</div>
+    </div>
+    <div class="stat-cell">
+      <div class="sl">Total prize pot</div>
+      <div class="sv gold" style="font-size:32px;">${f(t.prize)}</div>
+    </div>
+  `;
+}
+
+// ── PARTICIPANTS (admin) ──
+function addParticipant() {
+  const ni = document.getElementById('new-name');
+  const pi = document.getElementById('new-phone');
+  const di = document.getElementById('new-donation');
+  const name = ni.value.trim();
+  const phone = pi ? pi.value.trim() : '';
+  const donation = parseFloat(di.value) || 5;
+  if(!name) { ni.focus(); return; }
+  state.participants.push({id: Date.now(), name, phone, donation});
+  ni.value = ''; if(pi) pi.value = ''; di.value = '5'; ni.focus();
+  saveState(); buildParticipants(); updateAll();
+}
+
+function addSamples() {
+  const samples = [['Alice',5],['Bob',10],['Charlie',5],['Diana',5],['Ed',20],['Fiona',5],['George',5],['Hannah',10],['Ivan',5],['Jess',5]];
+  samples.forEach(([name,donation]) => {
+    if(!state.participants.find(p => p.name === name)) state.participants.push({id: Date.now()+Math.random(), name, donation});
+  });
+  saveState(); buildParticipants(); updateAll();
+}
+
+// ── DRAW ──
+
+function buildParticipants() {
+  if(state.role !== 'admin') return;
+  const tbody = document.getElementById('participants-tbody');
+  const empty = document.getElementById('p-empty');
+  document.getElementById('p-count').textContent = state.participants.length + ' people';
+  if(!state.participants.length) {
+    tbody.innerHTML = ''; empty.style.display = '';
+  } else {
+    empty.style.display = 'none';
+    tbody.innerHTML = state.participants.map(p => `
+      <tr id="row-${p.id}">
+        <td id="cell-name-${p.id}"><strong>${p.name}</strong></td>
+        <td id="cell-phone-${p.id}" style="color:var(--ink-mid);font-size:13px;">${p.phone || '<span style="color:var(--ink-light);">—</span>'}</td>
+        <td id="cell-don-${p.id}">${f(p.donation)}</td>
+        <td id="cell-charity-${p.id}" style="color:var(--green);">${f(p.donation*.8)}</td>
+        <td id="cell-prize-${p.id}" style="color:var(--gold);">${f(p.donation*.2)}</td>
+        <td style="text-align:right;white-space:nowrap;" id="cell-actions-${p.id}">
+          <button class="edit-btn" onclick="editParticipant(${p.id})">Edit</button>
+          <button class="del-btn" onclick="removeParticipant(${p.id})">Remove</button>
+        </td>
+      </tr>`).join('');
+  }
+  const dc = document.getElementById('draw-controls');
+  if(dc) dc.innerHTML = state.participants.length ? `
+    <button class="btn-green" onclick="runDraw()">🎲 Run draw</button>
+    ${state.drawResults.length ? '<button class="btn-outline" onclick="runDraw()">↺ Re-draw</button>' : ''}
+  ` : '';
+}
+
+function editParticipant(id) {
+  const p = state.participants.find(p => p.id === id);
+  if(!p) return;
+  document.getElementById('cell-name-' + id).innerHTML =
+    `<input class="inline-input" id="edit-name-${id}" value="${p.name}" style="min-width:120px;" />`;
+  document.getElementById('cell-phone-' + id).innerHTML =
+    `<input class="inline-input" id="edit-phone-${id}" type="tel" value="${p.phone || ''}" style="width:130px;" placeholder="Phone..." />`;
+  document.getElementById('cell-don-' + id).innerHTML =
+    `<input class="inline-input" id="edit-don-${id}" type="number" value="${p.donation}" min="1" step="1" style="width:70px;" />`;
+  document.getElementById('cell-charity-' + id).textContent = '';
+  document.getElementById('cell-prize-' + id).textContent = '';
+  document.getElementById('cell-actions-' + id).innerHTML = `
+    <button class="save-btn" onclick="saveParticipant(${id})">Save</button>
+    <button class="cancel-btn" onclick="buildParticipants()">Cancel</button>
+  `;
+  document.getElementById('edit-name-' + id).focus();
+}
+
+function saveParticipant(id) {
+  const nameEl = document.getElementById('edit-name-' + id);
+  const phoneEl = document.getElementById('edit-phone-' + id);
+  const donEl = document.getElementById('edit-don-' + id);
+  const name = nameEl ? nameEl.value.trim() : '';
+  const phone = phoneEl ? phoneEl.value.trim() : '';
+  const donation = donEl ? parseFloat(donEl.value) || 5 : 5;
+  if(!name) { if(nameEl) nameEl.focus(); return; }
+  const p = state.participants.find(p => p.id === id);
+  if(p) { p.name = name; p.phone = phone; p.donation = donation; }
+  const dr = state.drawResults.find(r => r.id === id);
+  if(dr) { dr.name = name; dr.phone = phone; dr.donation = donation; }
+  saveState(); buildParticipants(); updateAll();
+}
+
+function removeParticipant(id) {
+  const p = state.participants.find(p => p.id === id);
+  if(!p) return;
+  if(!confirm(`Remove ${p.name} from the sweepstake?`)) return;
+  state.participants = state.participants.filter(p => p.id !== id);
+  state.drawResults = state.drawResults.filter(r => r.id !== id);
+  saveState(); buildParticipants(); buildDraw(); updateAll();
+}
+function shuffle(arr) {
+  const a = [...arr];
+  for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
+  return a;
+}
+
+function runDraw() {
+  if(!state.participants.length) return;
+  const n = state.participants.length;
+  const shuffledP = shuffle(state.participants);
+  const shuffledT = shuffle(TEAMS);
+
+  if(n <= 48) {
+    // Fewer or equal to 48: every team assigned once, some people get multiple teams
+    const asgn = {};
+    state.participants.forEach(p => asgn[p.id] = []);
+    shuffledT.forEach((t, i) => asgn[shuffledP[i % n].id].push(t));
+    state.drawResults = state.participants.map(p => ({...p, teams: asgn[p.id], sharedWith: {}}));
+  } else {
+    // More than 48: each team assigned to multiple people, prizes split
+    // Distribute 48 teams across n participants — each team gets ceil(n/48) holders
+    const teamAssignments = {}; // teamName -> [participantIds]
+    TEAMS.forEach(t => teamAssignments[t.name] = []);
+    shuffledP.forEach((p, i) => {
+      const team = shuffledT[i % 48];
+      teamAssignments[team.name].push(p.id);
+    });
+    // Build per-participant team list and share info
+    const asgn = {};
+    state.participants.forEach(p => asgn[p.id] = []);
+    TEAMS.forEach(t => {
+      teamAssignments[t.name].forEach(pid => asgn[pid].push({...t, holders: teamAssignments[t.name]}));
+    });
+    state.drawResults = state.participants.map(p => ({...p, teams: asgn[p.id]}));
+  }
+
+  state.drawDate = new Date().toLocaleDateString('en-GB');
+  saveState(); buildDraw(); updateAll();
+  if(state.role === 'admin') showPage('draw');
+}
+
+function buildDraw() {
+  const el = document.getElementById('draw-content');
+  const acts = document.getElementById('draw-actions');
+  const n = state.participants.length;
+  if(!state.drawResults.length) {
+    el.innerHTML = `<div class="empty">No draw has been run yet.${state.role === 'admin' ? ' Add participants first, then run the draw from the Participants tab.' : ' The draw hasn\'t been run yet. Check back once the organiser has completed it.'}</div>`;
+    if(acts) acts.innerHTML = '';
+    return;
+  }
+  const shared = n > 48;
+  const isAdmin = state.role === 'admin';
+  if(acts) acts.innerHTML = `
+    <span style="font-size:13px;color:var(--ink-light);">Drawn ${state.drawDate} &middot; ${n} participants &middot; 48 teams${shared ? ' &middot; shared draw' : ''}</span>
+    ${isAdmin ? '<button class="btn-outline" onclick="copyShare()">Copy share text</button>' : ''}
+  `;
+
+  const adminCols = isAdmin ? `<th>Donation</th><th>Phone</th>` : '';
+  const rows = state.drawResults.map(r => {
+    const teamCells = r.teams.map(t => {
+      const holderCount = (t.holders && t.holders.length > 1) ? t.holders.length : 0;
+      return `${t.flag} ${t.name}${t.tier===1?' ⭐':''}${holderCount>1?` <span style="font-size:11px;background:#fce8e8;color:#a33;padding:1px 5px;border-radius:4px;">×${holderCount}</span>`:''}`;
+    }).join('<br>');
+    const adminData = isAdmin
+      ? `<td style="font-size:13px;">${f(r.donation)}</td><td style="font-size:13px;color:var(--ink-mid);">${r.phone || '—'}</td>`
+      : '';
+    return `<tr>
+      <td><strong>${r.name}</strong></td>
+      ${adminData}
+      <td style="font-size:13px;line-height:2;">${teamCells}</td>
+    </tr>`;
+  }).join('');
+
+  el.innerHTML = `
+    <div class="card" style="padding:0;overflow:hidden;">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Participant</th>
+              ${adminCols}
+              <th>Assigned team${n > 1 ? '(s)' : ''}</th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>
+    </div>`;
+}
+
+// ── PRIZE CALCULATOR ──
+function buildPrizeCalc() {
+  const t = totals();
+  const semiPot = t.semi;
+  const finalPot = t.final;
+
+  const selHTML = (id, label) => `
+    <div>
+      <label style="font-size:13px;color:var(--ink-light);display:block;margin-bottom:6px;">${label}</label>
+      <select id="${id}" onchange="calcPrizes()" style="padding:10px 14px;border:1.5px solid var(--border);border-radius:9px;font-family:'DM Sans',sans-serif;font-size:14px;width:100%;outline:none;">
+        <option value="">— Select team —</option>
+        ${TEAMS.map(t => `<option value="${t.name}">${t.flag} ${t.name}</option>`).join('')}
+      </select>
+    </div>`;
+
+  document.getElementById('semi-selects').innerHTML =
+    selHTML('semi1','Semi-finalist 1') + selHTML('semi2','Semi-finalist 2') +
+    selHTML('semi3','Semi-finalist 3') + selHTML('semi4','Semi-finalist 4');
+
+  const ws = document.getElementById('winner-select');
+  ws.innerHTML = '<option value="">— Select winner —</option>' +
+    TEAMS.map(t => `<option value="${t.name}">${t.flag} ${t.name}</option>`).join('');
+}
+
+function calcPrizes() {
+  if(!state.drawResults.length) {
+    document.getElementById('prize-results').innerHTML = '<div class="notice">Run the draw first before calculating prizes.</div>';
+    return;
+  }
+  const t = totals();
+  const semiPot = t.semi;
+  const finalPot = t.final;
+
+  const semis = ['semi1','semi2','semi3','semi4'].map(id => {
+    const el = document.getElementById(id);
+    return el ? el.value : '';
+  }).filter(Boolean);
+
+  const winner = document.getElementById('winner-select') ? document.getElementById('winner-select').value : '';
+
+  let html = '';
+
+  if(semis.length > 0) {
+    // Each semi team is worth an equal share of the semi pot (semiPot / 4 per team).
+    // If multiple people hold the same team, they split that team's share equally.
+    const teamShare = semiPot / 4;
+    const payouts = {}; // name -> payout amount
+    const teamsByPerson = {}; // name -> [team names held that are semis]
+
+    semis.forEach(teamName => {
+      // find all holders of this team
+      const holders = state.drawResults.filter(r => r.teams.some(tm => tm.name === teamName));
+      if(holders.length === 0) return;
+      const perHolder = teamShare / holders.length;
+      holders.forEach(r => {
+        payouts[r.name] = (payouts[r.name] || 0) + perHolder;
+        if(!teamsByPerson[r.name]) teamsByPerson[r.name] = [];
+        teamsByPerson[r.name].push(teamName);
+      });
+    });
+
+    html += `<div class="card" style="margin-top:16px;">
+      <div class="card-title">Semi-final prize — ${f(semiPot)} to share</div>
+      <p style="font-size:13px;color:var(--ink-mid);margin-bottom:14px;">Semi teams: ${semis.map(n => { const tm = TEAMS.find(t=>t.name===n); return tm ? tm.flag+' '+n : n; }).join(', ')}</p>`;
+
+    if(Object.keys(payouts).length === 0) {
+      html += `<p style="font-size:14px;color:var(--ink-light);">None of the selected semi-finalists are held by any participant. Run the draw first.</p>`;
+    } else {
+      html += `<div class="draw-grid">`;
+      Object.entries(payouts).sort((a,b) => b[1]-a[1]).forEach(([name, payout]) => {
+        const teams = (teamsByPerson[name] || []).map(tn => {
+          const tm = TEAMS.find(t=>t.name===tn);
+          // check how many holders
+          const holderCount = state.drawResults.filter(r=>r.teams.some(t=>t.name===tn)).length;
+          return `<div class="dc-team"><span class="dc-flag">${tm?tm.flag:''}</span><span class="dc-tname">${tn}</span>${holderCount>1?`<span class="favbadge" style="background:#fce8e8;color:#a33;">÷${holderCount}</span>`:''}</div>`;
+        }).join('');
+        html += `<div class="draw-card" style="border-color:var(--prize-semi);">
+          <div class="dc-name" style="color:var(--prize-semi);">${name}</div>
+          ${teams}
+          <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border-light);">
+            <span style="font-size:13px;color:var(--ink-light);">Payout:</span>
+            <span style="font-size:18px;font-weight:500;color:var(--prize-semi);margin-left:8px;">${f(payout)}</span>
+          </div>
+        </div>`;
+      });
+      html += `</div>`;
+    }
+    html += `</div>`;
+  }
+
+  if(winner) {
+    const tm = TEAMS.find(t => t.name === winner);
+    // All holders of the winning team share the final prize
+    const winnerHolders = state.drawResults.filter(r => r.teams.some(t => t.name === winner));
+    html += `<div class="card" style="margin-top:16px;">
+      <div class="card-title">Final prize — ${f(finalPot)}</div>
+      <p style="font-size:13px;color:var(--ink-mid);margin-bottom:14px;">Winner: ${tm ? tm.flag+' ' : ''}${winner}</p>`;
+    if(winnerHolders.length > 0) {
+      const perWinner = finalPot / winnerHolders.length;
+      html += `<div class="draw-grid">`;
+      winnerHolders.forEach(r => {
+        html += `<div class="draw-card" style="border-color:var(--gold);max-width:280px;">
+          <div class="dc-name" style="color:var(--gold);">🏆 ${r.name}</div>
+          <div class="dc-donation">Holds ${tm ? tm.flag : ''} ${winner}${winnerHolders.length > 1 ? ` (shared with ${winnerHolders.length - 1} other${winnerHolders.length > 2 ? 's' : ''})` : ''}</div>
+          <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border-light);">
+            <span style="font-size:13px;color:var(--ink-light);">Prize:</span>
+            <span style="font-size:22px;font-weight:500;color:var(--gold);margin-left:8px;">${f(perWinner)}</span>
+          </div>
+        </div>`;
+      });
+      html += `</div>`;
+    } else {
+      html += `<p style="font-size:14px;color:var(--ink-light);">No participant holds ${winner}. Run the draw first.</p>`;
+    }
+    html += `</div>`;
+  }
+
+  if(!semis.length && !winner) {
+    html = '<div class="notice">Select semi-finalists and/or the winner above to see prize payouts.</div>';
+  }
+
+  document.getElementById('prize-results').innerHTML = html;
+}
+
+// ── SHARE ──
+function buildShare() {
+  const t = totals();
+  const lines = [
+    '🏆 2026 FIFA World Cup Charity Sweepstake for THINK18',
+    `Drawn: ${state.drawDate || 'Not yet drawn'}`,
+    '',
+    `Total raised: ${f(t.tot)} by ${state.participants.length} participants`,
+    `  💚 To Think18 (80%): ${f(t.charity)}`,
+    `  🏆 Prize pot (20%): ${f(t.prize)}`,
+    '',
+    '--- Draw results ---',
+    ...( state.drawResults.length
+      ? state.drawResults.map(r => `${r.name}: ${r.teams.map(t => t.flag + ' ' + t.name).join(', ')}`)
+      : ['Draw not run yet.']),
+    '',
+    '📅 Final: 19 July 2026 at MetLife Stadium, New Jersey',
+    '💚 Supporting Think18',
+  ];
+  document.getElementById('share-pre').textContent = lines.join('\n');
+}
+
+function copyShare() {
+  buildShare();
+  const text = document.getElementById('share-pre').textContent;
+  if(navigator.clipboard) {
+    navigator.clipboard.writeText(text).then(() => {
+      const btns = document.querySelectorAll('[onclick*="copyShare"]');
+      btns.forEach(b => { const o = b.innerHTML; b.innerHTML = '✓ Copied!'; setTimeout(() => b.innerHTML = o, 2000); });
+    });
+  }
+}
+
+// ── EXPORT PARTICIPANT FILE ──
+function exportParticipantFile() {
+  const t = totals();
+  const exportDate = new Date().toLocaleDateString('en-GB');
+
+  // Sanitised draw results — strip donation, phone from each result
+  const cleanResults = state.drawResults.map(r => ({
+    id: r.id,
+    name: r.name,
+    teams: r.teams
+  }));
+
+  // Sanitised participants — strip donation and phone
+  const cleanParticipants = state.participants.map(p => ({
+    id: p.id,
+    name: p.name
+  }));
+
+  // Bake state into a self-contained participant HTML
+  const injectedState = JSON.stringify({
+    participants: cleanParticipants,
+    drawResults: cleanResults,
+    drawDate: state.drawDate,
+    exportDate,
+    totals: { tot: t.tot, charity: t.charity, prize: t.prize, semi: t.semi, final: t.final }
+  });
+
+  // Grab the full source HTML and transform it into a participant-only file
+  const src = document.documentElement.outerHTML;
+
+  // Replace the ADMIN_PASSWORD line so it can never be used for admin access
+  let out = src.replace(
+    /const ADMIN_PASSWORD = '[^']*';/,
+    "const ADMIN_PASSWORD = '__DISABLED__';"
+  );
+
+  // Inject baked-in state after the TEAMS const, overriding loadState
+  out = out.replace(
+    '// STATE (uses localStorage for persistence)',
+    `// ── BAKED-IN PARTICIPANT STATE (export generated ${exportDate}) ──
+const BAKED_STATE = ${injectedState};
+
+// STATE (uses localStorage for persistence)`
+  );
+
+  out = out.replace(
+    `function loadState() {
+  try {
+    const s = JSON.parse(localStorage.getItem('think18_state') || '{}');
+    if(s.participants) state.participants = s.participants;
+    if(s.drawResults) state.drawResults = s.drawResults;
+    if(s.drawDate) state.drawDate = s.drawDate;
+  } catch(e){}
+}`,
+    `function loadState() {
+  // Participant export: load baked-in state, ignore localStorage
+  state.participants = BAKED_STATE.participants || [];
+  state.drawResults = BAKED_STATE.drawResults || [];
+  state.drawDate = BAKED_STATE.drawDate || null;
+  state._bakedTotals = BAKED_STATE.totals || null;
+}`
+  );
+
+  // Override updateAll to use baked totals so prize amounts show correctly
+  out = out.replace(
+    `function updateAll() {
+  const t = totals();`,
+    `function updateAll() {
+  const t = totals();`
+  );
+
+  // Force participant-only login: remove admin login button and password block
+  out = out.replace(
+    `      <button class="view-btn participant" onclick="loginAs('participant')">View as Participant</button>
+      <button class="view-btn admin" onclick="toggleAdminPass()">Admin Login →</button>
+      <div class="admin-pass" id="admin-pass" style="display:none;">
+        <input type="password" id="pass-input" placeholder="Enter admin password" onkeydown="if(event.key==='Enter')checkPass()" />
+        <button onclick="checkPass()">Enter Admin View</button>
+        <div class="err" id="pass-err"></div>
+      </div>`,
+    `      <button class="view-btn participant" onclick="loginAs('participant')" style="width:100%;">View sweepstake</button>
+      <p style="font-size:12px;color:var(--ink-light);margin-top:12px;">Last updated: ${exportDate}</p>`
+  );
+
+  // Add a visible "last updated" notice in the header area after login
+  out = out.replace(
+    `<span id="header-total" style="font-size:13px;color:rgba(255,255,255,0.6);"></span>`,
+    `<span id="header-total" style="font-size:13px;color:rgba(255,255,255,0.6);"></span>
+      <span style="font-size:11px;color:rgba(255,255,255,0.35);">Updated ${exportDate}</span>`
+  );
+
+  // Force clean session start — clear any role carried over from the admin browser
+  out = out.replace(
+    '// ── INIT ──\ndocument.addEventListener',
+    `// ── INIT ──
+// Participant export: always start at login, never inherit admin session
+state.role = null;
+document.addEventListener`
+  );
+
+  // Reset display state in the exported HTML — the DOM is captured mid-session
+  // so login-screen may be hidden and app may be visible. Force the right start state.
+  out = out.replace(
+    /(<div id="login-screen")[^>]*>/,
+    '<div id="login-screen">'
+  );
+  out = out.replace(
+    /(<div id="app")[^>]*>/,
+    '<div id="app" style="display:none;">'
+  );
+
+  const blob = new Blob([out], { type: 'text/html' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'index.html';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+
+  const statusEl = document.getElementById('export-status');
+  if(statusEl) {
+    statusEl.textContent = `✓ Exported on ${exportDate} — ${state.participants.length} participants, draw ${state.drawDate ? 'included' : 'not yet run'}.`;
+  }
+}
+
+// ── EXCEL EXPORT ──
+function exportExcel() {
+  if(!state.participants.length) {
+    const s = document.getElementById('excel-status');
+    if(s) s.textContent = 'No participants to export yet.';
+    return;
+  }
+  if(typeof XLSX === 'undefined') {
+    const s = document.getElementById('excel-status');
+    if(s) s.textContent = 'Excel library not loaded — please check your internet connection and try again.';
+    return;
+  }
+
+  const t = totals();
+  const exportDate = new Date().toLocaleDateString('en-GB');
+  const wb = XLSX.utils.book_new();
+
+  // ── Sheet 1: Participants & Draw ──
+  const drawMap = {};
+  state.drawResults.forEach(r => { drawMap[r.id] = r.teams || []; });
+
+  const maxTeams = Math.max(...state.participants.map(p => (drawMap[p.id] || []).length), 1);
+  const teamHeaders = Array.from({length: maxTeams}, (_, i) => maxTeams === 1 ? 'Assigned team' : `Team ${i + 1}`);
+
+  const headers = ['Name', 'Phone', 'Donation (£)', '→ Think18 (£)', '→ Prize pot (£)', ...teamHeaders];
+  const rows = state.participants.map(p => {
+    const teams = drawMap[p.id] || [];
+    const teamNames = teams.map(t => t.name);
+    while(teamNames.length < maxTeams) teamNames.push('');
+    return [
+      p.name,
+      p.phone || '',
+      p.donation,
+      parseFloat((p.donation * 0.8).toFixed(2)),
+      parseFloat((p.donation * 0.2).toFixed(2)),
+      ...teamNames
+    ];
+  });
+
+  const blankRow = Array(headers.length).fill('');
+  const totalRow = Array(headers.length).fill('');
+  totalRow[0] = 'TOTALS';
+  totalRow[2] = parseFloat(t.tot.toFixed(2));
+  totalRow[3] = parseFloat(t.charity.toFixed(2));
+  totalRow[4] = parseFloat(t.prize.toFixed(2));
+
+  const ws1Data = [headers, ...rows, blankRow, totalRow];
+  const ws1 = XLSX.utils.aoa_to_sheet(ws1Data);
+  ws1['!cols'] = [
+    {wch: 22}, {wch: 16}, {wch: 14}, {wch: 16}, {wch: 16},
+    ...teamHeaders.map(() => ({wch: 20}))
+  ];
+  XLSX.utils.book_append_sheet(wb, ws1, 'Participants & Draw');
+
+  // ── Sheet 2: Prize Summary ──
+  const ws2Data = [
+    ['Think18 World Cup 2026 Sweepstake — Prize Summary'],
+    ['Exported', exportDate],
+    ['Draw date', state.drawDate || 'Not yet drawn'],
+    [],
+    ['Metric', 'Amount (£)'],
+    ['Total participants', state.participants.length],
+    ['Total raised', parseFloat(t.tot.toFixed(2))],
+    ['To Think18 (80%)', parseFloat(t.charity.toFixed(2))],
+    ['Total prize pot (20%)', parseFloat(t.prize.toFixed(2))],
+    ['Semi-final prize (40% of pot)', parseFloat(t.semi.toFixed(2))],
+    ['Winner prize (60% of pot)', parseFloat(t.final.toFixed(2))],
+    [],
+    ['Note', 'Semi-final prize split equally across all four semi-finalist team holders.'],
+    ['', 'If one person holds multiple semi-finalist teams, they receive a proportionally larger share.'],
+    ['Note', 'Winner prize goes to whoever holds the World Cup winning nation.'],
+  ];
+  const ws2 = XLSX.utils.aoa_to_sheet(ws2Data);
+  ws2['!cols'] = [{wch: 34}, {wch: 22}];
+  XLSX.utils.book_append_sheet(wb, ws2, 'Prize Summary');
+
+  const filename = `think18_sweepstake_${exportDate.replace(/\//g,'-')}.xlsx`;
+  XLSX.writeFile(wb, filename);
+
+  const excelStatusEl = document.getElementById('excel-status');
+  if(excelStatusEl) excelStatusEl.textContent = `✓ Downloaded ${filename} — ${state.participants.length} participants, ${state.drawResults.length ? 'draw included' : 'draw not yet run'}.`;
+}
+
+// ── INIT ──
+document.addEventListener('keydown', e => { if(e.key === 'Escape' && state.role) logout(); });
+</script>
+</body>
+</html>
